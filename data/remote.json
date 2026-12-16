@@ -3,7 +3,7 @@
     {
       "name": "Kochan29k",
       "format": "kochan-matches",
-      "catalogOnly": false,
+      "catalogOnly": true,
       "url": "https://raw.githubusercontent.com/Kochan29k/spotify-anticensor-addons/main/data/spotify-matches.json",
       "approved": false,
       "cacheAudio": false,

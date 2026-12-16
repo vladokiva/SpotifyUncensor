@@ -40,3 +40,21 @@ test('clearing during disk warmup cannot refill the memory cache',async()=>{
   await task;
   assert.equal(c.bytes,0);
 });
+
+test('HTML and JSON error pages with status 200 never enter either cache',async()=>{
+  for(const type of ['text/html; charset=UTF-8','application/json']){
+    let writes=0;
+    const cache=new AudioCache({persistent:{get(){},put(){writes++;}},
+      fetcher:async()=>new Response('error',{headers:{'content-type':type}})});
+    await assert.rejects(cache.load('track'),/Invalid audio/);
+    assert.equal(writes,0);
+    assert.equal(cache.bytes,0);
+    assert.equal(cache.pending.size,0);
+  }
+});
+test('storage errors still allow network and RAM playback',async()=>{
+  const broken=()=>{throw Error('storage unavailable');};
+  const cache=new AudioCache({persistent:{get:broken,put:broken},fetcher:async()=>new Response('sound')});
+  const blob=await cache.load('track');
+  assert.equal(cache.get('track'),blob);
+});

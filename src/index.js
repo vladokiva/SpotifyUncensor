@@ -361,7 +361,7 @@
         candidate:ids.has(ym) ? ym : match(lookup,rows)?.spotifyId ?? null
       }));
       return {
-        catalogs,
+        catalogs, sourceErrors:db.sourceErrors.slice(),
         pendingTrack: !current ? trackHints.get(trackId)?.title ?? null : null,
         pendingMappings, nativeOnly, spotifyClock, remoteDevice:remote, crossfadeMs:pilot.fadeMs(), fading:Boolean(pilot.mix || clock.tail || clock.nativeFade || clock.short), sliderVolume:clock.owns() ? adapter.saved : null,
         source:current?.source, recording:current?.catalogId ?? current?.spotifyId,

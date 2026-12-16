@@ -20,6 +20,14 @@ const parts = await Promise.all(modules.map(async name =>
   (await readFile(`src/${name}.js`, 'utf8')).replace(/^import .*\n|^export /gm, '')));
 const [tracks, config] = await Promise.all(['tracks', 'remote'].map(async name =>
   JSON.parse(await readFile(`data/${name}.json`, 'utf8'))));
+// A local setup survives updates to the public defaults.
+try {
+  const local = JSON.parse(await readFile('data/remote.local.json','utf8'));
+  if (!Array.isArray(local.sources)) throw Error('Invalid remote.local.json sources');
+  config.sources = local.sources;
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 // Display rules are local metadata even when an audio source is disabled.
 const labels = config.sources.flatMap(s=>s.bindings ?? []).filter(r=>r.display_title)
   .map(({spotify_id,single_id,spotify_title,display_title,artists})=>

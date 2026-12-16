@@ -384,3 +384,43 @@ test('direct additional catalogs match metadata, skip foreign URLs and respect c
   assert.equal(match({title:'Song',artists:['Other']},db.records),null);
   assert.deepEqual(await fetchSource({...liberty,catalogOnly:true},async url=>Response.json(inputs.get(url))),[]);
 });
+
+test('failed primary keeps last good rows while another index updates, then recovers',async()=>{
+  const sources=['first','second'].map(name=>({name,approved:true,url:'https://test.example/'+name}));
+  let fail=false, version=1;
+  const storage=new Map();
+  const db=new Database({sources,storage,fetcher:async url=>{
+    const name=url.split('/').pop();
+    if(fail && name==='first') throw Error('offline');
+    return Response.json([{...row,spotifyId:name,title:name+version}]);
+  }});
+  await db.refresh();
+  fail=true;version++;
+  await db.refresh();
+  assert.deepEqual(db.records.map(r=>r.title),['first1','second2']);
+  assert.deepEqual(db.sourceErrors,[{name:'first',error:'offline'}]);
+  const restart=new Database({sources,storage,fetcher:db.fetcher});
+  version++;
+  restart.start();
+  try {
+    await assert.rejects(restart.pending,/offline/);
+    assert.deepEqual(restart.records.map(r=>r.title),['first1','second2']);
+    fail=false;
+    await restart.refresh();
+    assert.deepEqual(restart.records.map(r=>r.title),['first3','second3']);
+    assert.deepEqual(restart.sourceErrors,[]);
+  } finally {restart.stop();}
+});
+
+test('approved catalog-only pairs load once and never enter audio without permissions',async()=>{
+  let calls=0;
+  const id='x'.repeat(22);
+  const db=new Database({sources:[{name:'catalog',url:'https://example.test/map',format:'kochan-matches',
+    approved:true,catalogOnly:true,permissions:[]}],fetcher:async()=>{
+      calls++;return Response.json([{spotify_id:id,yandex_id:'12'}]);
+    }});
+  await db.refresh();
+  assert.equal(calls,1);
+  assert.equal(db.catalog.get(id),'12');
+  assert.deepEqual(db.records,[]);
+});

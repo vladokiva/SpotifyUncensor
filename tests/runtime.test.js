@@ -163,7 +163,12 @@ async function checkStream(name) {
 }
 
 test('single-file build embeds exactly the configured sources', async () => {
-  const {sources} = JSON.parse(await readFile(new URL('../data/remote.json', import.meta.url), 'utf8'));
+  const defaults = new URL('../data/remote.json', import.meta.url);
+  const config = await readFile(new URL('remote.local.json',defaults),'utf8').catch(error=>{
+    if(error.code!=='ENOENT') throw error;
+    return readFile(defaults,'utf8');
+  });
+  const {sources} = JSON.parse(config);
   const code = await readFile(new URL('../dist/SpotifyUncensor.js', import.meta.url), 'utf8');
   const embedded = JSON.parse(code.match(/^const remoteSources = (.*);$/m)[1]);
   assert.deepEqual(embedded, sources.filter(s => s.approved === true ||

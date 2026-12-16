@@ -29,8 +29,11 @@ export class Database {
       .map(config=>({config,ids:new Set(),rows:[],error:null}));
     this.sources = sources.filter(s => s.approved === true && !(reference(s) && s.catalogOnly === true));
     this.referenceTracks = new Map();
+    this.lastGood = new Map();
+    this.sourceErrors = [];
+    this.manifest = this.url ? {name:'manifest',cacheAudio:true} : null;
     this.catalogSource = sources.find(s => s.format === 'kochan-matches' &&
-      s.catalogOnly === true && s.approved !== true);
+      s.catalogOnly === true && (s.approved !== true || !s.permissions?.length));
     this.metadataSource = this.sources.find(s => s.format === 'yandex-v2-reviewed' && s.indexMetadata);
     this.metadataRows = [];
     this.metadataError = null;
@@ -88,7 +91,7 @@ export class Database {
         if (this.stopped) return;
         this.catalog = ids;
         this.catalogError = null;
-      }).catch(error => { this.catalogError = error.message; });
+      }).catch(error => { if (!this.stopped) this.catalogError = error.message; });
     const metadata = this.metadataSource && fetchYandexMetadata(this.metadataSource, this.fetcher)
       .then(rows => {
         if (this.stopped) return;
@@ -105,15 +108,34 @@ export class Database {
   }
 
   async update(refreshes) {
-    const sources = await Promise.all(this.sources.map(async source => {
-      let records;
+    const configs = this.manifest ? [...this.sources,this.manifest] : this.sources;
+    const results = await Promise.allSettled(configs.map(async source => {
+      if (source === this.manifest) return this.manifestRecords();
       if (refreshes.has(source)) {
         await refreshes.get(source);
-        records = this.referenceTracks.get(source) ?? [];
-      } else records = await fetchSource(source, this.fetcher);
-      return {...source, cacheAudio:source.cacheAudio === true, records};
+        const entry = this.references.find(e=>e.config===source);
+        if (entry.error) throw Error(entry.error);
+        return this.referenceTracks.get(source) ?? [];
+      }
+      return validate(await fetchSource(source,this.fetcher),{allowDuplicates:true});
     }));
-    if (this.url) sources.push({name: 'manifest', records: await this.manifestRecords()});
+    if (this.stopped) return;
+    const errors = [], sources = [];
+    let missing = false;
+    for (const [i,source] of configs.entries()) {
+      const result = results[i];
+      if (result.status==='fulfilled') this.lastGood.set(source,result.value);
+      else errors.push({name:source.name,error:String(result.reason?.message ?? result.reason)});
+      const records = this.lastGood.get(source);
+      if (!records) { missing=true; continue; }
+      sources.push({...source,cacheAudio:source.cacheAudio===true,records});
+    }
+    this.sourceErrors = errors;
+    const warning = errors.map(e=>e.name+' — '+e.error).join(', ');
+    // Never replace a complete startup snapshot with a partial index.
+    const noneUpdated = errors.length===configs.length;
+    if ((missing && this.restored) || noneUpdated) throw Error(warning);
+    this.restored = false;
     // A new edition with the same metadata must not break an existing lookup.
     const primary = [this.local,...sources.filter(s=>!s.direct).map(s=>s.records)].flat();
     for (const source of sources) {
@@ -130,7 +152,8 @@ export class Database {
     this.alternatives = alternatives;
     this.conflictCount = conflicts.length;
     this.alternativeCount = alternatives.length;
-    this.error = null;
+    this.error = warning || null;
+    if (missing) return;
     try {
       this.storage?.set('anticensor-plus:source-snapshot', JSON.stringify({
         config: this.config, tracks, conflictCount: conflicts.length, alternativeCount: alternatives.length
@@ -146,6 +169,7 @@ export class Database {
       const saved = JSON.parse(this.storage?.get('anticensor-plus:source-snapshot') || 'null');
       if (saved?.config === this.config) {
         this.records = validate(saved.tracks);
+        this.restored = this.records.length>0;
         this.conflictCount = saved.conflictCount ?? 0;
         this.alternativeCount = saved.alternativeCount ?? 0;
       }

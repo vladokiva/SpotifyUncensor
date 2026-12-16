@@ -17,7 +17,7 @@ export class AudioCache {
  readDisk(url) {
    if(this.reads.has(url)) return this.reads.get(url);
    const epoch=this.epoch;
-   const task=Promise.resolve(this.persistent?.get(url)).then(blob=>{
+   const task=Promise.resolve().then(()=>this.persistent?.get(url)).catch(()=>undefined).then(blob=>{
      if(epoch!==this.epoch) return;
      if(blob && !this.entries.has(url)) this.remember(url,blob);
      return this.get(url);
@@ -25,6 +25,48 @@ export class AudioCache {
    this.reads.set(url,task);
    return task;
  }
- async load(url,{fresh=false}={}){const hit=!fresh&&this.get(url);if(hit)return hit;if(this.pending.has(url))return this.pending.get(url);const epoch=this.epoch;const controller=new AbortController();const diskEpoch=this.persistent?.epoch;const task=(async()=>{const stored=!fresh&&await this.readDisk(url);if(controller.signal.aborted)throw Error("Aborted");if(stored)return stored;const res=await this.fetcher(url,{...(fresh?{cache:'no-store'}:{}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});if(!res.ok||res.status===206)throw Error('Audio HTTP '+res.status);const reader=res.body.getReader();const chunks=[];let size=0;try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>this.maxBytes)throw Error('Audio exceeds cache limit');chunks.push(value);}}finally{await reader.cancel().catch(()=>{});}if(!size)throw Error("Empty audio");const blob=new Blob(chunks,{type:res.headers.get('content-type')||'audio/mpeg'});if(epoch===this.epoch){this.remember(url,blob);await this.persistent?.put(url,blob,diskEpoch);}return blob;})();task.controller=controller;this.pending.set(url,task);try{return await task;}finally{if(this.pending.get(url)===task)this.pending.delete(url);}}
+ async load(url,{fresh=false}={}) {
+   const hit=!fresh && this.get(url);
+   if(hit) return hit;
+   if(this.pending.has(url)) return this.pending.get(url);
+   const controller=new AbortController();
+   const task=this.download(url,fresh,controller.signal,this.epoch,this.persistent?.epoch);
+   task.controller=controller;
+   this.pending.set(url,task);
+   try { return await task; }
+   finally { if(this.pending.get(url)===task) this.pending.delete(url); }
+ }
+
+ async download(url,fresh,abort,epoch,diskEpoch) {
+   const stored=!fresh && await this.readDisk(url);
+   abort.throwIfAborted();
+   if(stored) return stored;
+   const signal=AbortSignal.any([abort,AbortSignal.timeout(15000)]);
+   const res=await this.fetcher(url,{...(fresh?{cache:'no-store'}:{}),signal});
+   const type=res.headers.get('content-type') || 'audio/mpeg';
+   if(!res.ok || res.status===206 || !res.body || /^(text\/(?:html|xml)|application\/(?:json|xml))/i.test(type)) {
+     await res.body?.cancel().catch(()=>{});
+     throw Error('Invalid audio HTTP '+res.status+' '+type);
+   }
+   const reader=res.body.getReader(),chunks=[];
+   let size=0;
+   try {
+     while(true) {
+       const {done,value}=await reader.read();
+       if(done) break;
+       size+=value.byteLength;
+       if(size>this.maxBytes) throw Error('Audio exceeds cache limit');
+       chunks.push(value);
+     }
+   } finally { await reader.cancel().catch(()=>{}); }
+   if(!size) throw Error('Empty audio');
+   const blob=new Blob(chunks,{type});
+   if(epoch===this.epoch) {
+     this.remember(url,blob);
+     try { await this.persistent?.put(url,blob,diskEpoch); }
+     catch { /* The in-memory copy remains playable. */ }
+   }
+   return blob;
+ }
  clear(){this.epoch++;this.reads.clear();for(const task of this.pending.values())task.controller.abort();this.pending.clear();this.entries.clear();this.bytes=0;return this.persistent?.clear();}
 }
