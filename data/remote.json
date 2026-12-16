@@ -1,0 +1,413 @@
+{
+  "sources": [
+    {
+      "name": "Kochan29k",
+      "format": "kochan-matches",
+      "catalogOnly": false,
+      "url": "https://raw.githubusercontent.com/Kochan29k/spotify-anticensor-addons/main/data/spotify-matches.json",
+      "approved": false,
+      "cacheAudio": false,
+      "localMatches": [
+        {
+          "spotify_id": "0mXuEBzTaqYmzIovJhx20u",
+          "yandex_id": "135266727",
+          "spotify_title": "цена",
+          "artists": [
+            "madk1d",
+            "паранойя"
+          ]
+        }
+      ],
+      "permissions": []
+    },
+    {
+      "name": "AntiCensor",
+      "format": "spotify-map",
+      "url": "https://raw.githubusercontent.com/vvertax/AntiCensor/main/db.json",
+      "approved": false,
+      "cacheAudio": false
+    },
+    {
+      "name": "FkCensorData",
+      "format": "yandex-v2",
+      "indexMetadata": true,
+      "url": "https://raw.githubusercontent.com/fcensor-data/FkCensorData/main/list_v2.json",
+      "catalogUrl": "https://raw.githubusercontent.com/fcensor-data/FkCensorData/main/README.md",
+      "priority": 10,
+      "approved": false,
+      "cacheAudio": false,
+      "localMatches": [
+        {
+          "spotify_id": "0mXuEBzTaqYmzIovJhx20u",
+          "yandex_id": "135266727",
+          "spotify_title": "цена",
+          "artists": [
+            "madk1d",
+            "паранойя"
+          ]
+        },
+        {
+          "spotify_id": "2yjrm0IPgEdGNHJLSNNDWh",
+          "yandex_id": "141807397",
+          "spotify_title": "чёрный шёлк",
+          "artists": [
+            "3umph",
+            "dope17"
+          ]
+        }
+      ],
+      "permissions": [],
+      "bindings": [
+        {
+          "spotify_id": "3auzaPW4fXa8oI4KbTalAU",
+          "yandex_id": "92075105",
+          "spotify_title": "psiblades",
+          "catalog_title": "psiblades",
+          "artists": [
+            "shadowraze",
+            "babyswishh1"
+          ]
+        },
+        {
+          "spotify_id": "4FC3B2ogUmH7TJVo9gHNZC",
+          "single_id": "0LAPvszu3cMDMY4pfbsBFJ",
+          "yandex_id": "123382745",
+          "spotify_title": "В этой оу е",
+          "catalog_title": "В этой траве",
+          "display_title": "В этой траве",
+          "artists": [
+            "СЕРЕГА ПИРАТ"
+          ]
+        },
+        {
+          "spotify_id": "0i8YObgqnjZYoYJOQbwLHq",
+          "yandex_id": "91340238",
+          "spotify_title": "Дом Периньон",
+          "catalog_title": "Дом Периньон",
+          "artists": [
+            "Пошлая Молли",
+            "Элджей"
+          ]
+        },
+        {
+          "spotify_id": "1vbz4GSHJbvJx21yNoWYpv",
+          "yandex_id": "108800777",
+          "spotify_title": "Круче чем вы",
+          "catalog_title": "Круче чем вы (feat. CUPSIZE)",
+          "artists": [
+            "madk1d"
+          ]
+        },
+        {
+          "spotify_id": "7vJfLRihYsxQAPaGrR22TY",
+          "yandex_id": "78121936",
+          "spotify_title": "Пацаны II",
+          "catalog_title": "Пацаны II",
+          "artists": [
+            "GONE.Fludd"
+          ]
+        },
+        {
+          "spotify_id": "6wYLhx5CqpGzh9ZhYGL1TM",
+          "yandex_id": "73729746",
+          "spotify_title": "ПАЦАНЫ II",
+          "catalog_title": "ПАЦАНЫ II",
+          "artists": [
+            "GONE.Fludd"
+          ]
+        }
+      ],
+      "exactCatalogIds": [
+        "67639975"
+      ]
+    },
+    {
+      "name": "FckCensorData",
+      "format": "yandex-v2",
+      "url": "https://raw.githubusercontent.com/Hazzz895/FckCensorData/main/list_v2.json",
+      "catalogUrl": "https://raw.githubusercontent.com/Hazzz895/FckCensorData/main/README.md",
+      "priority": 0,
+      "approved": false,
+      "cacheAudio": false,
+      "bindings": [
+        {
+          "spotify_id": "3kkA5knVG6LY5SsicXkNL1",
+          "single_id": "5J6ZJjNjEQgqjE2qzft6Ub",
+          "yandex_id": "125996700",
+          "spotify_title": "your love",
+          "catalog_title": "your love",
+          "display_title": "Narcotic",
+          "artists": [
+            "9mice"
+          ]
+        },
+        {
+          "spotify_id": "2H2ekprtLWD4djsHw7Aa2Q",
+          "yandex_id": "125996700",
+          "spotify_title": "your love",
+          "catalog_title": "your love",
+          "display_title": "Narcotic",
+          "artists": [
+            "9mice"
+          ]
+        },
+        {
+          "spotify_id": "5GQViVq4ZvQ0ifnvttLJJt",
+          "yandex_id": "67639975",
+          "spotify_title": "Аризона",
+          "catalog_title": "Аризона",
+          "artists": [
+            "badCurt"
+          ]
+        }
+      ],
+      "exactCatalogIds": [
+        "67639975"
+      ]
+    },
+    {
+      "name": "YM Liberty DB",
+      "format": "liberty-map",
+      "url": "https://raw.githubusercontent.com/gagayhhad-tech/ym-liberty-db/main/list.json",
+      "catalogOnly": false,
+      "approved": false,
+      "cacheAudio": false,
+      "metadata": {
+        "63607785": {
+          "title": "Навали-ка",
+          "artists": [
+            "4К",
+            "Лакоста",
+            "Kima"
+          ]
+        },
+        "78803018": {
+          "title": "Тили-бом",
+          "artists": [
+            "Каникулы Бонифация"
+          ]
+        },
+        "113140426": {
+          "title": "1709",
+          "artists": [
+            "OG Buda",
+            "GUF"
+          ]
+        },
+        "113714170": {
+          "title": "Coco Chanel",
+          "artists": [
+            "Смоки Мо",
+            "GUF"
+          ]
+        }
+      },
+      "priority": -10,
+      "direct": false
+    },
+    {
+      "name": "FckCensorDataAdditional",
+      "format": "ym-storage",
+      "url": "https://raw.githubusercontent.com/seuyh/FckCensorDataAdditional/main/list_v2.json",
+      "catalogOnly": false,
+      "approved": false,
+      "cacheAudio": false,
+      "metadata": {
+        "72676433": {
+          "title": "Hellboy",
+          "artists": [
+            "курящих нет"
+          ]
+        },
+        "99697486": {
+          "title": "Йорщ",
+          "artists": [
+            "курящих нет"
+          ]
+        },
+        "99697494": {
+          "title": "Миша я больше не могу",
+          "artists": [
+            "курящих нет"
+          ]
+        },
+        "105628871": {
+          "title": "РАССВЕТ",
+          "artists": [
+            "NoLuvv.47"
+          ]
+        },
+        "106476833": {
+          "title": "сгорим во сне",
+          "artists": [
+            "фетиш"
+          ]
+        },
+        "106844308": {
+          "title": "Чтобы девочки плакали",
+          "artists": [
+            "Роки"
+          ]
+        },
+        "107482028": {
+          "title": "Твои Глаза",
+          "artists": [
+            "Джизус"
+          ]
+        },
+        "107827233": {
+          "title": "Очнись",
+          "artists": [
+            "курящих нет"
+          ]
+        },
+        "108549455": {
+          "title": "2 сердечка",
+          "artists": [
+            "2kizz"
+          ]
+        },
+        "111888125": {
+          "title": "крутятся",
+          "artists": [
+            "f0lk"
+          ]
+        },
+        "113903143": {
+          "title": "Заплаканный Лондон",
+          "artists": [
+            "NEEL",
+            "Logmarin",
+            "Nebezao"
+          ]
+        },
+        "116665949": {
+          "title": "Напиться",
+          "artists": [
+            "2kizz"
+          ]
+        },
+        "124085087": {
+          "title": "КРАСНЫЙ ФЛАГ",
+          "artists": [
+            "ТРОЕТОЧИЕ"
+          ]
+        },
+        "127212989": {
+          "title": "Волнует",
+          "artists": [
+            "От пяти до десяти",
+            "Дым твоего подъезда"
+          ]
+        },
+        "131240179": {
+          "title": "Тату",
+          "artists": [
+            "нэнси холод"
+          ]
+        },
+        "137656533": {
+          "title": "Плохая компания",
+          "artists": [
+            "курящих нет"
+          ]
+        }
+      },
+      "priority": -10,
+      "direct": false
+    },
+    {
+      "name": "Mag1c3R",
+      "format": "ym-aggregate",
+      "url": "https://raw.githubusercontent.com/Mag1c3R/Yandex-Music-UnCensored-Data/main/index.json",
+      "catalogOnly": false,
+      "approved": false,
+      "cacheAudio": false,
+      "extraUrl": "https://raw.githubusercontent.com/Mag1c3R/Yandex-Music-UnCensored-Data/main/extra.json",
+      "priority": -10,
+      "direct": false
+    }
+  ],
+  "exactAudioIds": [
+    "0uY4nqRn0K5s9g7gLljOF6",
+    "5GQViVq4ZvQ0ifnvttLJJt",
+    "7f9goaVM598yRtsvi3Sz2q",
+    "6MjN21jwf0bEAMoAVIvUiI"
+  ],
+  "titles": [
+    {
+      "spotify_id": "0uY4nqRn0K5s9g7gLljOF6",
+      "spotify_title": "Аризона",
+      "display_title": "Аризона-бошки",
+      "artists": [
+        "Badcurt"
+      ],
+      "single_id": "6AN0HaweyROnxExSdJS8Jn"
+    },
+    {
+      "spotify_id": "5GQViVq4ZvQ0ifnvttLJJt",
+      "spotify_title": "Аризона",
+      "display_title": "Аризона-бошки (TIMPLUSH Remix)",
+      "artists": [
+        "Badcurt",
+        "TIMPLUSH"
+      ]
+    },
+    {
+      "spotify_id": "7f9goaVM598yRtsvi3Sz2q",
+      "spotify_title": "Аризона - Nightcore",
+      "display_title": "Аризона-бошки - Nightcore",
+      "artists": [
+        "Badcurt"
+      ]
+    },
+    {
+      "spotify_id": "6MjN21jwf0bEAMoAVIvUiI",
+      "spotify_title": "Аризона - Fast Remix",
+      "display_title": "Аризона-бошки - Fast Remix",
+      "artists": [
+        "Badcurt"
+      ]
+    },
+    {
+      "single_id": "1yCOiPHgbs9hXMa43Vtj9P",
+      "spotify_title": "Аризона (Remix)",
+      "display_title": "Аризона-бошки (Remix)",
+      "artists": [
+        "Badcurt"
+      ]
+    }
+  ],
+  "trackHints": [
+    {
+      "id": "4DRv5Ob8G3woSjW42W1Hez",
+      "title": "болен",
+      "artists": [
+        "dope17",
+        "mapt0v"
+      ]
+    },
+    {
+      "id": "4HiXhD2daY4ca5nr977V4e",
+      "title": "болен",
+      "artists": [
+        "dope17",
+        "mapt0v"
+      ]
+    },
+    {
+      "id": "31FHnlT99L8ZXcy6B1KLRb",
+      "title": "Mary Jane",
+      "artists": [
+        "lil 17th"
+      ]
+    },
+    {
+      "id": "0pkdBj2FexpnV3ZkBIFVOY",
+      "title": "Mary Jane - Night Core",
+      "artists": [
+        "lil 17th"
+      ]
+    }
+  ]
+}

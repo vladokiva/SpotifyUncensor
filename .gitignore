@@ -1,0 +1,6 @@
+dist/
+src/vendor/
+node_modules/
+*.mp3
+.DS_Store
+.env*

@@ -1,0 +1,1 @@
+{"name":"spotify-uncensor","version":"0.3.0-alpha","type":"module","private":true,"scripts":{"test":"node --test","build":"node build.mjs"}}
