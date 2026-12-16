@@ -109,6 +109,7 @@ export class BrowserAdapter {
       disposed = true;
       signal.removeEventListener('abort', dispose);
       if (this.active === audio) this.active = null;
+      if (this.watch?.audio === audio) this.watch = null;
       if (this.starting === audio) this.starting = null;
       audio.pause();
       audio.removeAttribute('src');
@@ -335,10 +336,28 @@ export class BrowserAdapter {
     if (this.saved !== null || this.muteRequestedAt !== null || this.player.getVolume() > 0) this.mute();
   }
 
+  // A resolved play() does not guarantee that the media clock keeps moving.
+  // Compare before drift correction so a seek issued here cannot fake progress.
+  stalled(audio, position) {
+    if (!this.player.isPlaying() || audio.muted || !Number.isFinite(position)) {
+      this.watch = null;
+      return false;
+    }
+    const now = Date.now(), last = this.watch;
+    if (last?.audio !== audio || Math.abs(position-last.position)>1.5 ||
+        (!audio.seeking && !audio.paused && audio.currentTime > last.time+.01)) {
+      this.watch = {audio,time:audio.currentTime,position,since:now};
+      return false;
+    }
+    last.position = position;
+    return now-last.since >= 3500;
+  }
+
   sync() {
     const audio = this.active;
     if (!audio) return this.syncVolume();
     if (!this.canWriteVolume()) {
+      this.watch = null;
       audio.muted = true;
       audio.pause();
       return;
@@ -350,9 +369,17 @@ export class BrowserAdapter {
     }
     this.syncVolume();
     const time = player.getProgress() / 1000;
+    if (this.stalled(audio,time)) {
+      audio.muted=true;
+      this.onFailure?.(Error('Replacement playback stalled'));
+      return;
+    }
     if (Math.abs(audio.currentTime-time)<=.45) this.alignUntil=0;
     if (!(this.alignUntil>Date.now()) && !audio.seeking && (audio.readyState == null || audio.readyState >= 3) &&
-        Number.isFinite(time) && Math.abs(audio.currentTime - time) > 0.45) audio.currentTime = time;
+        Number.isFinite(time) && Math.abs(audio.currentTime - time) > 0.45) {
+      audio.currentTime = time;
+      if (this.watch) this.watch.time = time;
+    }
     if (!player.isPlaying()) { if (!audio.paused) audio.pause(); }
     else if (audio.paused && this.resuming !== audio) {
       this.resuming = audio;

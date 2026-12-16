@@ -66,6 +66,7 @@ export class ConnectClock {
     if(!Number.isFinite(level)) return;
     if(a.saved>0) this.last=a.saved;
     a.saved=Math.min(1,Math.max(0,level));
+    a.syncStarting?.();
     this.gains();
     this.paint();
   }
@@ -342,7 +343,7 @@ export class ConnectClock {
     const valid=next && next.cacheAudio!==false && this.owns() && a.player.isPlaying() &&
       p.fadeMs()>0 && a.player.getRepeat?.()!==2 && p.queued?.uri===uri &&
       p.queued.record.audioUrl===next.audioUrl;
-    if(valid && m?.audio && !m.audio.paused && !m.audio.error && m.uri===uri && m.url===next.audioUrl) {
+    if(valid && m?.audio && !m.audio.paused && !m.audio.ended && !m.audio.seeking && !m.audio.error && m.uri===uri && m.url===next.audioUrl) {
       p.mix=null;
       a.dropPrepared();
       const pos=Math.round(m.audio.currentTime*1000);
@@ -390,7 +391,9 @@ export class ConnectClock {
         return;
       }
     }
-    const gain=incoming ? Math.min(1,incoming.currentTime/this.pilot.mix.length) : 0;
+    const length=this.pilot.mix?.length;
+    const gain=incoming && length>0 && Number.isFinite(incoming.currentTime) ?
+      Math.max(0,Math.min(1,incoming.currentTime/length)) : 0;
     audio.volume=output*(1-gain)*ramp;
     if(incoming) {
       incoming.volume=output*gain;
@@ -401,7 +404,7 @@ export class ConnectClock {
   waitingForChange() {
     const a=this.adapter,m=this.pilot.mix;
     if(!m?.audio || !a.active || !this.owns() || !a.player.isPlaying() ||
-       m.audio.error || m.audio.paused || a.active.seeking ||
+       m.audio.error || m.audio.ended || m.audio.seeking || m.audio.paused || a.active.seeking ||
        a.active.duration-a.active.currentTime>.35 ||
        a.player.getDuration()-a.player.getProgress()>500) return false;
     m.deadline ??= Date.now()+1100;

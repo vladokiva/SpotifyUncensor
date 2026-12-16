@@ -335,3 +335,29 @@ test('Connect leaves a user mute intact and restores the selected pause level on
   adapter.restore();
   assert.deepEqual(writes,[0,.48]);
 });
+
+test('a frozen replacement is detected despite repeated drift corrections',t=>{
+  t.mock.timers.enable({apis:['Date'],now:1000});
+  const {adapter:a,player}=setup(.7);
+  let elapsed=0,failures=0;
+  player.getProgress=()=>elapsed;
+  a.onFailure=()=>{failures++;a.restore();};
+  a.sync();
+  for(let i=0;i<35;i++){
+    t.mock.timers.tick(100);elapsed+=100;a.sync();
+  }
+  assert.equal(failures,1);
+  assert.equal(player.volume,.7);
+  assert.equal(a.active.muted,true);
+});
+
+test('pause and deliberate seeking restart the stall deadline',t=>{
+  t.mock.timers.enable({apis:['Date'],now:1000});
+  const {adapter:a,player}=setup(.7);
+  a.onFailure=assert.fail;
+  a.sync();player.playing=false;a.sync();
+  t.mock.timers.tick(8000);player.playing=true;a.sync();
+  t.mock.timers.tick(3400);player.getProgress=()=>30000;a.sync();
+  t.mock.timers.tick(500);a.active.currentTime=30.5;a.sync();
+  assert.equal(a.active.muted,false);
+});

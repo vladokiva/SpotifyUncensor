@@ -190,3 +190,49 @@ test('Windows trim applies once from startup through mix and leaves slider and n
   a.saved=.81;a.trimDb=0;c.gains();
   assert.equal(audio.volume+pilot.mix.audio.volume,.81);
 });
+
+test('ended or seeking previews cannot take over the new track',()=>{
+  for(const flag of ['ended','seeking']){
+    const {a,c,pilot,record}=setup();
+    const controller=new AbortController();
+    pilot.mix={audio:{[flag]:true,paused:false},uri:pilot.queued.uri,url:record.audioUrl,controller};
+    c.transition(new Replacement(a),record,pilot.queued.uri);
+    assert.equal(controller.signal.aborted,true);
+    assert.equal(a.prepared,null);
+  }
+});
+
+test('invalid overlap timing never writes NaN or drops the primary level',()=>{
+  const {a,c,pilot}=setup();
+  a.active={muted:false};
+  pilot.mix={audio:{currentTime:0},length:0};
+  c.gains();
+  assert.equal(a.active.volume,.81);
+  assert.equal(pilot.mix.audio.volume,0);
+});
+
+test('retry loses ownership on transfer and cannot open a remote track',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const {a,device}=setup();
+  let opens=0;
+  a.open=async()=>{opens++;throw Error('network');};
+  const engine=new Replacement(a);
+  const play=engine.play({audioUrl:'test'});
+  await Promise.resolve();
+  device.isLocal=false;
+  t.mock.timers.tick(1200);
+  assert.equal(await play,false);
+  assert.equal(opens,1);
+  engine.stop();
+});
+
+test('skip cancels retry immediately without waiting for the delay',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const {a}=setup();
+  a.open=async()=>{throw Error('network');};
+  const engine=new Replacement(a);
+  const play=engine.play({audioUrl:'test'});
+  await Promise.resolve();
+  engine.stop();
+  assert.equal(await play,false);
+});

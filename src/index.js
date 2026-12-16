@@ -98,7 +98,13 @@
   let remote, trackId, records, current, previousProgress, metadataKey;
   let stopped = false, warming = false, metadataTimer = null;
   db.start();
-  adapter.onFailure = error => engine.fail(error);
+  adapter.onFailure = error => {
+    if (clock.enabled) {
+      clock.endSwitch();
+      clock.cancel();
+    }
+    engine.fail(error);
+  };
 
   async function change(force = false) {
     if (stopped) return;
@@ -186,7 +192,7 @@
     try {
       adapter.sync();
       clock.sync();
-    } catch(error) { engine.fail(error); }
+    } catch(error) { adapter.onFailure(error); }
   };
   api.Player.addEventListener('onplaypause', playbackChanged);
   // React to local changes in the same callback, without seeking or resuming audio.
@@ -199,7 +205,7 @@
       if (pilot.enabled && !spotifyClock) pilot.syncVolume();
       else if (engine.abort) { adapter.syncVolume(); if (spotifyClock) clock.gains(); }
     }
-    catch (error) { if (pilot.record) pilot.fail(error); else engine.fail(error); }
+    catch (error) { if (pilot.record) pilot.fail(error); else adapter.onFailure(error); }
     finally { handlingVolume = false; }
   };
   try {
@@ -225,7 +231,7 @@
       else if (!remote && engine.abort && !(spotifyClock && clock.waitingForChange())) adapter.sync();
       if (spotifyClock) clock.sync();
     }
-    catch (error) { if (pilot.record) pilot.fail(error); else engine.fail(error); }
+    catch (error) { if (pilot.record) pilot.fail(error); else adapter.onFailure(error); }
   }, 50);
 
   const restoreTitles = installTitles(globalThis.document,titleRules,()=>api.Player.data?.item?.uri?.split(':')[2],()=>api.Platform?.History?.location?.pathname,()=>api.Queue?.nextTracks);

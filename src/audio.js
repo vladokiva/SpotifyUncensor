@@ -42,9 +42,22 @@ export class Replacement {
         this.session = null;
         this.adapter.restore();
       }
-      if (attempt === 1) return false;
-      await new Promise(resolve => setTimeout(resolve, 1200));
-      if (signal.aborted) return false;
+      if (attempt === 1) {
+        const failed = this.abort;
+        this.abort = null;
+        failed?.abort();
+        return false;
+      }
+      await new Promise(resolve => {
+        const done = () => {
+          signal.removeEventListener('abort', done);
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(done, 1200);
+        signal.addEventListener('abort', done, {once:true});
+      });
+      if (signal.aborted || this.adapter.canWriteVolume?.() === false) return false;
       return this.attempt(record, signal, 1);
     };
     try {

@@ -5,8 +5,8 @@
       "format": "kochan-matches",
       "catalogOnly": true,
       "url": "https://raw.githubusercontent.com/Kochan29k/spotify-anticensor-addons/main/data/spotify-matches.json",
-      "approved": false,
-      "cacheAudio": false,
+      "approved": true,
+      "cacheAudio": true,
       "localMatches": [
         {
           "spotify_id": "0mXuEBzTaqYmzIovJhx20u",
@@ -24,8 +24,8 @@
       "name": "AntiCensor",
       "format": "spotify-map",
       "url": "https://raw.githubusercontent.com/vvertax/AntiCensor/main/db.json",
-      "approved": false,
-      "cacheAudio": false
+      "approved": true,
+      "cacheAudio": true
     },
     {
       "name": "FkCensorData",
@@ -34,8 +34,8 @@
       "url": "https://raw.githubusercontent.com/fcensor-data/FkCensorData/main/list_v2.json",
       "catalogUrl": "https://raw.githubusercontent.com/fcensor-data/FkCensorData/main/README.md",
       "priority": 10,
-      "approved": false,
-      "cacheAudio": false,
+      "approved": true,
+      "cacheAudio": true,
       "localMatches": [
         {
           "spotify_id": "0mXuEBzTaqYmzIovJhx20u",
@@ -127,8 +127,8 @@
       "url": "https://raw.githubusercontent.com/Hazzz895/FckCensorData/main/list_v2.json",
       "catalogUrl": "https://raw.githubusercontent.com/Hazzz895/FckCensorData/main/README.md",
       "priority": 0,
-      "approved": false,
-      "cacheAudio": false,
+      "approved": true,
+      "cacheAudio": true,
       "bindings": [
         {
           "spotify_id": "3kkA5knVG6LY5SsicXkNL1",
@@ -170,8 +170,8 @@
       "format": "liberty-map",
       "url": "https://raw.githubusercontent.com/gagayhhad-tech/ym-liberty-db/main/list.json",
       "catalogOnly": false,
-      "approved": false,
-      "cacheAudio": false,
+      "approved": true,
+      "cacheAudio": true,
       "metadata": {
         "63607785": {
           "title": "Навали-ка",
@@ -203,15 +203,15 @@
         }
       },
       "priority": -10,
-      "direct": false
+      "direct": true
     },
     {
       "name": "FckCensorDataAdditional",
       "format": "ym-storage",
       "url": "https://raw.githubusercontent.com/seuyh/FckCensorDataAdditional/main/list_v2.json",
       "catalogOnly": false,
-      "approved": false,
-      "cacheAudio": false,
+      "approved": true,
+      "cacheAudio": true,
       "metadata": {
         "72676433": {
           "title": "Hellboy",
@@ -314,18 +314,18 @@
         }
       },
       "priority": -10,
-      "direct": false
+      "direct": true
     },
     {
       "name": "Mag1c3R",
       "format": "ym-aggregate",
       "url": "https://raw.githubusercontent.com/Mag1c3R/Yandex-Music-UnCensored-Data/main/index.json",
       "catalogOnly": false,
-      "approved": false,
-      "cacheAudio": false,
+      "approved": true,
+      "cacheAudio": true,
       "extraUrl": "https://raw.githubusercontent.com/Mag1c3R/Yandex-Music-UnCensored-Data/main/extra.json",
       "priority": -10,
-      "direct": false
+      "direct": true
     }
   ],
   "exactAudioIds": [
